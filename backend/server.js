@@ -17,6 +17,7 @@ app.use(
       "http://localhost:3000",
       "http://127.0.0.1:3000",
       "http://localhost:3001",
+      process.env.FRONTEND_URL || "https://your-frontend.vercel.app" // Add your Vercel URL here after deployment
     ],
     credentials: true,
   })
@@ -37,6 +38,7 @@ const connectDB = async () => {
     console.log("✅ MongoDB Connected Successfully!");
   } catch (error) {
     console.error("❌ MongoDB Connection Error:", error.message);
+    process.exit(1); // Exit if DB connection fails
   }
 };
 connectDB();
@@ -57,21 +59,19 @@ app.use("/api/auth", authRoutes);
 //app.use("/api/payments", paymentRoutes);
 
 // ==========================================================
-// 4. SERVE REACT FRONTEND (Optional for local test)
+// 4. HEALTH CHECK ROUTE (Important for Render)
 // ==========================================================
-if (process.env.NODE_ENV === "production") {
-  app.use(express.static(path.join(__dirname, "../frontend/build")));
-  app.get(/.*/, (req, res) => {
-    res.sendFile(path.join(__dirname, "../frontend/build", "index.html"));
-  });
-}
+app.get("/", (req, res) => {
+  res.json({ message: "Hospital Management System API is running!" });
+});
 
 // ==========================================================
-// 5. EXPORT APP (Instead of app.listen())
+// 5. START SERVER
 // ==========================================================
-if (process.env.NODE_ENV !== "production") {
-  const PORT = process.env.PORT || 5000;
-  app.listen(PORT, () => console.log(`🚀 Server running on port ${PORT}`));
-}
+const PORT = process.env.PORT || 5000;
+app.listen(PORT, () => {
+  console.log(`🚀 Server running on port ${PORT}`);
+  console.log(`📍 Environment: ${process.env.NODE_ENV || 'development'}`);
+});
 
 module.exports = app;
